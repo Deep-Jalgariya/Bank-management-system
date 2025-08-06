@@ -1,0 +1,125 @@
+{% extends "bank_app/base.html" %}
+{% load humanize %}
+
+{% block title %}Apply for Loan{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center">Loan Application</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="loan_type" class="form-label">Loan Type</label>
+                        <select class="form-select" id="loan_type" name="loan_type" required>
+                            <option value="" selected disabled>Select loan type</option>
+                            <option value="Home Loan">Home Loan</option>
+                            <option value="Gold Loan">Gold Loan</option>
+                            <option value="Personal Loan">Personal Loan</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="loan_amount" class="form-label">Loan Amount ($)</label>
+                        <input type="number" class="form-control" id="loan_amount" name="loan_amount" 
+                               min="1000" step="100" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tenure" class="form-label">Loan Tenure (months)</label>
+                        <input type="number" class="form-control" id="tenure" name="tenure" 
+                               min="6" max="120" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Estimated Terms</label>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><strong>Interest Rate:</strong></p>
+                                        <p id="interest-rate-display">-- %</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><strong>Estimated EMI:</strong></p>
+                                        <p id="emi-display">--</p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1"><strong>Total Payable:</strong></p>
+                                        <p id="total-payable-display">--</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send-check"></i> Submit Application
+                        </button>
+                        <a href="{% url 'view_loans' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to My Loans
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Update loan terms when inputs change
+document.addEventListener('DOMContentLoaded', function() {
+    const loanTypeSelect = document.getElementById('loan_type');
+    const loanAmountInput = document.getElementById('loan_amount');
+    const tenureInput = document.getElementById('tenure');
+    
+    const interestRates = {
+        'Home Loan': 8.5,
+        'Gold Loan': 10.0,
+        'Personal Loan': 12.0
+    };
+    
+    function updateLoanTerms() {
+        const loanType = loanTypeSelect.value;
+        const loanAmount = parseFloat(loanAmountInput.value) || 0;
+        const tenure = parseInt(tenureInput.value) || 0;
+        
+        if (loanType && loanAmount > 0 && tenure > 0) {
+            const interestRate = interestRates[loanType];
+            const monthlyRate = interestRate / 12 / 100;
+            const emi = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, tenure)) / 
+                       (Math.pow(1 + monthlyRate, tenure) - 1);
+            const totalPayable = emi * tenure;
+            
+            document.getElementById('interest-rate-display').textContent = interestRate + '%';
+            document.getElementById('emi-display').textContent = '$' + emi.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            document.getElementById('total-payable-display').textContent = '$' + totalPayable.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        } else {
+            document.getElementById('interest-rate-display').textContent = '-- %';
+            document.getElementById('emi-display').textContent = '--';
+            document.getElementById('total-payable-display').textContent = '--';
+        }
+    }
+    
+    // Add event listeners
+    loanTypeSelect.addEventListener('change', updateLoanTerms);
+    loanAmountInput.addEventListener('input', updateLoanTerms);
+    tenureInput.addEventListener('input', updateLoanTerms);
+});
+</script>
+{% endblock %}

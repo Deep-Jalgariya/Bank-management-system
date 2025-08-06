@@ -1,0 +1,67 @@
+{% extends "bank_app/base.html" %}
+{% load humanize %}
+
+{% block title %}Transfer Funds{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center">Transfer Funds</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="recipient_account" class="form-label">Recipient Account Number</label>
+                        <input type="number" class="form-control" id="recipient_account" 
+                               name="recipient_account" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount to Transfer ($)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" 
+                               step="0.01" min="0.01" max="{{ account.balance }}" required>
+                        <small class="text-muted">Available balance: ${{ account.balance|intcomma }}</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description (Optional)</label>
+                        <input type="text" class="form-control" id="description" name="description"
+                               maxlength="255">
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-arrow-left-right"></i> Transfer Funds
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-4">
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">Transfer Policy</h5>
+                        <ul class="mb-0">
+                            <li>Minimum transfer amount: $0.01</li>
+                            <li>Maximum transfer amount: Your current balance</li>
+                            <li>Transfers are instant and cannot be reversed</li>
+                            <li>Recipient account must be valid</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

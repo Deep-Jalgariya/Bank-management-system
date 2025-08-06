@@ -1,0 +1,70 @@
+{% extends "bank_app/base.html" %}
+
+{% block title %}Change PIN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center">Change Your PIN</h3>
+            </div>
+            <div class="card-body">
+                <form id="pinChangeForm" method="post">
+                    {% csrf_token %}
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="current_pin" class="form-label">Current PIN</label>
+                        <input type="password" class="form-control" id="current_pin" name="current_pin" 
+                               pattern="\d{4}" title="4-digit PIN" maxlength="4" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="new_pin" class="form-label">New PIN</label>
+                        <input type="password" class="form-control" id="new_pin" name="new_pin" 
+                               pattern="\d{4}" title="4-digit PIN" maxlength="4" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confirm_pin" class="form-label">Confirm New PIN</label>
+                        <input type="password" class="form-control" id="confirm_pin" name="confirm_pin" 
+                               pattern="\d{4}" title="4-digit PIN" maxlength="4" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-lock"></i> Change PIN
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('pinChangeForm').addEventListener('submit', function(e) {
+    const newPin = document.getElementById('new_pin').value;
+    const confirmPin = document.getElementById('confirm_pin').value;
+    
+    if (newPin !== confirmPin) {
+        e.preventDefault();
+        alert('PINs do not match!');
+    }
+    
+    if (newPin.length !== 4 || !/^\d+$/.test(newPin)) {
+        e.preventDefault();
+        alert('PIN must be exactly 4 digits!');
+    }
+});
+</script>
+{% endblock %}

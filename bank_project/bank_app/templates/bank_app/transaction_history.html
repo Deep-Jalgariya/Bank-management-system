@@ -1,0 +1,104 @@
+{% extends "bank_app/base.html" %}
+{% load humanize %}
+
+{% block title %}Transaction History{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Transaction History</h2>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <div class="row">
+                <div class="col-md-2"><strong>Date</strong></div>
+                <div class="col-md-3"><strong>Type</strong></div>
+                <div class="col-md-3"><strong>Description</strong></div>
+                <div class="col-md-2 text-end"><strong>Amount</strong></div>
+                <div class="col-md-2 text-end"><strong>Balance</strong></div>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                {% for transaction in transactions %}
+                <div class="list-group-item">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            {{ transaction.timestamp|date:"M d, Y" }}<br>
+                            <small class="text-muted">{{ transaction.timestamp|time }}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge 
+                                {% if transaction.transaction_type == 'Deposit' or transaction.transaction_type == 'Transfer Received' %}
+                                    bg-success
+                                {% else %}
+                                    bg-danger
+                                {% endif %}">
+                                {{ transaction.transaction_type }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            {{ transaction.description|truncatechars:40 }}
+                        </div>
+                        <div class="col-md-2 text-end 
+                            {% if transaction.transaction_type == 'Deposit' or transaction.transaction_type == 'Transfer Received' %}
+                                text-success
+                            {% else %}
+                                text-danger
+                            {% endif %}">
+                            ${{ transaction.amount|intcomma }}
+                        </div>
+                        <div class="col-md-2 text-end">
+                            {% if transaction.balance_after %}
+                                ${{ transaction.balance_after|intcomma }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="list-group-item">
+                    <div class="text-center text-muted py-4">
+                        No transactions found
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Transaction pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">&laquo; First</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <span class="page-link">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

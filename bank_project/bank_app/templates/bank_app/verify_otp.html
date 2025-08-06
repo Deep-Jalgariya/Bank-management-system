@@ -1,0 +1,45 @@
+{% extends "bank_app/base.html" %}
+
+{% block title %}OTP Verification - Bank of Baroda{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="text-center">OTP Verification</h3>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-info">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="otp" class="form-label">Enter 4-digit OTP</label>
+                        <input type="text" class="form-control" id="otp" name="otp" 
+                               pattern="\d{6}" title="Please enter exactly 6 digits" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-shield-check"></i> Verify OTP
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <p>Didn't receive OTP? <a href="#" onclick="window.location.reload();">Resend OTP</a></p>
+                    <p>Having trouble? <a href="{% url 'login' %}">Return to Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

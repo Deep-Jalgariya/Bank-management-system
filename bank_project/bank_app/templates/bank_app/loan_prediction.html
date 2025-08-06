@@ -1,0 +1,70 @@
+{% extends "bank_app/base.html" %}
+
+{% block title %}Loan Interest Rate Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Loan Interest Rate Prediction</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    Our machine learning models will predict the likely interest rate for your loan based on:
+                    <ul>
+                        <li>Loan amount</li>
+                        <li>Loan tenure</li>
+                        <li>Your income</li>
+                        <li>Your credit score</li>
+                    </ul>
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="id_loan_amount" class="form-label">Loan Amount ($)</label>
+                            {{ form.loan_amount }}
+                            {% if form.loan_amount.errors %}
+                                <div class="text-danger">{{ form.loan_amount.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_tenure" class="form-label">Tenure (months)</label>
+                            {{ form.tenure }}
+                            {% if form.tenure.errors %}
+                                <div class="text-danger">{{ form.tenure.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="id_income" class="form-label">Monthly Income ($)</label>
+                            {{ form.income }}
+                            {% if form.income.errors %}
+                                <div class="text-danger">{{ form.income.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_credit_score" class="form-label">Credit Score (300-850)</label>
+                            {{ form.credit_score }}
+                            {% if form.credit_score.errors %}
+                                <div class="text-danger">{{ form.credit_score.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-graph-up"></i> Predict Interest Rate
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
